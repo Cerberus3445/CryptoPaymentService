@@ -1,11 +1,13 @@
 package ru.gentleman.crypto.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+import ru.gentleman.common.dto.CryptoPaymentStatus;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter
@@ -20,15 +22,22 @@ public class CryptoPayment {
     @Id
     private UUID id;
 
+    private UUID orderId;
+
+    private String paymentId;
+
     private BigDecimal priceAmount;
 
     private String priceCurrency;
 
-    private String payCurrency;
-
-    private String ipnCallbackUrl;
-
-    private UUID orderId;
-
     private String orderDescription;
+
+    private String invoiceUrl;
+
+    @Enumerated(EnumType.STRING)
+    private CryptoPaymentStatus status;
+
+    private Instant createdAt;
+
+    private Instant updatedAt;
 }
