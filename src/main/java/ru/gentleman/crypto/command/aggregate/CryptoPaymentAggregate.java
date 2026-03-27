@@ -121,6 +121,7 @@ public class CryptoPaymentAggregate {
                 .orderId(command.orderId())
                 .paymentId(command.paymentId())
                 .cryptoPaymentStatus(command.status())
+                .updatedAt(Instant.now())
                 .build();
 
         AggregateLifecycle.apply(event);
@@ -130,5 +131,6 @@ public class CryptoPaymentAggregate {
     public void on(CryptoPaymentCompletedEvent event) {
         this.paymentId = event.paymentId();
         this.status = event.cryptoPaymentStatus();
+        this.updatedAt = event.updatedAt();
     }
 }

@@ -4,7 +4,6 @@ import ru.gentleman.common.event.CryptoPaymentCompletedEvent;
 import ru.gentleman.common.event.PaymentLinkAttachedEvent;
 import ru.gentleman.crypto.dto.CryptoPaymentDto;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface CryptoPaymentService {
@@ -18,4 +17,6 @@ public interface CryptoPaymentService {
     void attachLink(PaymentLinkAttachedEvent event);
 
     void updateStatus(CryptoPaymentCompletedEvent event);
+
+    boolean existsById(UUID id);
 }

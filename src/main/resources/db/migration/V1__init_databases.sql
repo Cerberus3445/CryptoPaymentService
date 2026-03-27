@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS payment.crypto_payments(
     price_amount DECIMAL(19, 2) NOT NULL ,
     price_currency VARCHAR(10) NOT NULL ,
     payment_id VARCHAR(200) ,
-    order_Id UUID NOT NULL ,
+    order_Id UUID NOT NULL  ,
     order_description VARCHAR(1000) NOT NULL ,
     invoice_url VARCHAR(200) ,
     created_at TIMESTAMPTZ  ,

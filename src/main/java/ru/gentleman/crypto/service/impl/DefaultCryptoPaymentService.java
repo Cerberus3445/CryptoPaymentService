@@ -7,9 +7,9 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.gentleman.common.event.CryptoPaymentCompletedEvent;
-import ru.gentleman.common.event.CryptoPaymentCreatedEvent;
 import ru.gentleman.common.event.PaymentLinkAttachedEvent;
 import ru.gentleman.common.util.ExceptionUtils;
+import ru.gentleman.crypto.cache.CacheClear;
 import ru.gentleman.crypto.dto.CryptoPaymentDto;
 import ru.gentleman.crypto.entity.CryptoPayment;
 import ru.gentleman.crypto.mapper.CryptoPaymentMapper;
@@ -27,6 +27,8 @@ public class DefaultCryptoPaymentService implements CryptoPaymentService {
     private final CryptoPaymentRepository cryptoPaymentRepository;
 
     private final CryptoPaymentMapper cryptoPaymentMapper;
+
+    private final CacheClear cacheClear;
 
     @Override
     @Cacheable(value = "cryptoPayment", key = "#id")
@@ -60,6 +62,7 @@ public class DefaultCryptoPaymentService implements CryptoPaymentService {
     }
 
     @Override
+    @CacheEvict(value = "cryptoPaymentByOrderId", key = "#event.orderId()")
     public void attachLink(PaymentLinkAttachedEvent event) {
         log.info("attachLink {}", event);
 
@@ -67,10 +70,12 @@ public class DefaultCryptoPaymentService implements CryptoPaymentService {
                 .orElseThrow(() -> ExceptionUtils.notFound("error.payment.not_found", event.orderId()));
 
         cryptoPayment.setInvoiceUrl(event.invoiceUrl());
+
+        this.cacheClear.clearCryptoPayment(cryptoPayment.getId());
     }
 
     @Override
-    @CacheEvict(value = "cryptoPayment", key = "#event.orderId()")
+    @CacheEvict(value = "cryptoPaymentByOrderId", key = "#event.orderId()")
     public void updateStatus(CryptoPaymentCompletedEvent event) {
         log.info("updateStatus {}", event);
 
@@ -79,5 +84,15 @@ public class DefaultCryptoPaymentService implements CryptoPaymentService {
 
         cryptoPayment.setStatus(event.cryptoPaymentStatus());
         cryptoPayment.setPaymentId(event.paymentId());
+        cryptoPayment.setUpdatedAt(event.updatedAt());
+
+        this.cacheClear.clearCryptoPayment(cryptoPayment.getId());
+    }
+
+    @Override
+    public boolean existsById(UUID id) {
+        log.info("exists {}", id);
+
+        return this.cryptoPaymentRepository.existsById(id);
     }
 }
